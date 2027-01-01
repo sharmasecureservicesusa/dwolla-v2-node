@@ -1,6 +1,6 @@
 var fetch = require("node-fetch").default;
 var formurlencoded = require("form-urlencoded").default;
-var assign = require("lodash/assign");
+var assign = Object.assign;
 var invariant = require("invariant");
 var rejectEmptyKeys = require("../util/rejectEmptyKeys");
 var toJson = require("../util/toJson");
@@ -36,6 +36,7 @@ function performOnGrantCallback(client, token) {
 function requestToken(client, params) {
   return fetch(client.tokenUrl, {
     method: "POST",
+    compress: false,
     headers: {
       "content-type": "application/x-www-form-urlencoded",
       "user-agent": require("../../src/dwolla/userAgent")

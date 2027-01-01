@@ -2,7 +2,7 @@ var fetch = require("node-fetch").default;
 var formurlencoded = require("form-urlencoded").default;
 var rejectEmptyKeys = require("../util/rejectEmptyKeys");
 var isFormData = require("../util/isFormData");
-var assign = require("lodash/assign");
+var assign = Object.assign;
 var Promise = require("bluebird");
 
 fetch.Promise = Promise;
@@ -31,9 +31,9 @@ function getUrl(token, suppliedPath, suppliedQuery) {
   var url;
   if (typeof suppliedPath === "object") {
     url = suppliedPath._links.self.href;
-  } else if (suppliedPath.indexOf(token.client.apiUrl) === 0) {
+  } else if (suppliedPath.startsWith(token.client.apiUrl)) {
     url = suppliedPath;
-  } else if (suppliedPath.indexOf("/") === 0) {
+  } else if (suppliedPath.startsWith("/")) {
     url = [token.client.apiUrl, suppliedPath].join("");
   } else {
     url = [
@@ -41,7 +41,10 @@ function getUrl(token, suppliedPath, suppliedQuery) {
       suppliedPath.replace(/^https?:\/\/[^\/]*\//, "")
     ].join("/");
   }
-  var query = formurlencoded(rejectEmptyKeys(suppliedQuery || {}));
+  var query = formurlencoded(rejectEmptyKeys(suppliedQuery), {
+    skipIndex: true,
+    skipBracket: true
+  });
   return query ? [url, query].join("?") : url;
 }
 
